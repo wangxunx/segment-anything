@@ -5,6 +5,7 @@
 # LICENSE file in the root directory of this source tree.
 
 import cv2  # type: ignore
+import numpy as np
 
 from segment_anything import SamAutomaticMaskGenerator, sam_model_registry
 
@@ -230,6 +231,20 @@ def main(args: argparse.Namespace) -> None:
             save_file = save_base + ".json"
             with open(save_file, "w") as f:
                 json.dump(masks, f)
+
+        # save ann into one image
+        if len(masks) == 0:
+            return
+        sorted_masks = sorted(masks, key=lambda x: x["area"], reverse=True)
+
+        img = np.ones((sorted_masks[0]['segmentation'].shape[0], sorted_masks[0]['segmentation'].shape[1], 4))
+        img[:,:,3] = 0
+        for mask in sorted_masks:
+            m = mask['segmentation']
+            color_mask = np.concatenate([np.random.random(3), [0.35]])
+            img[m] = color_mask
+        filename = base + "final.png"
+        cv2.imwrite(os.path.join(save_base, filename), img * 255)
     print("Done!")
 
 
