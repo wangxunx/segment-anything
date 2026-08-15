@@ -245,6 +245,16 @@ def main(args: argparse.Namespace) -> None:
             img[m] = color_mask
         filename = base + "final.png"
         cv2.imwrite(os.path.join(save_base, filename), img * 255)
+
+        binary_mask = np.zeros((sorted_masks[0]['segmentation'].shape[0], sorted_masks[0]['segmentation'].shape[1]), dtype=np.uint8)
+        for mask in sorted_masks:
+            # import pdb; pdb.set_trace()
+            m = mask['segmentation']
+            if m.sum() > binary_mask.shape[0] * binary_mask.shape[1] * 0.5:
+                continue
+            binary_mask[m] = 255 # set mask area to white
+        filename = base + "binary.png"
+        cv2.imwrite(os.path.join(save_base, filename), binary_mask)
     print("Done!")
 
 
